@@ -32,6 +32,9 @@ jobs:
       - name: Buat proyek Android
         run: flutter create --platforms=android --org id.esteh .
 
+      - name: Hapus widget test bawaan
+        run: rm -f test/widget_test.dart
+
       - name: Atur identitas dan SDK Android
         shell: bash
         run: |
