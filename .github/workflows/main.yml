@@ -1,21 +1,20 @@
-name: Buat APK Android
+name: Build APK Flutter
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
-  workflow_dispatch:
 
 jobs:
   build:
-    name: Build APK Flutter
     runs-on: ubuntu-latest
 
     steps:
       - name: Ambil source code
         uses: actions/checkout@v4
 
-      - name: Pasang Java
+      - name: Pasang Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,22 +24,27 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          cache: true
 
       - name: Cek Flutter
         run: flutter --version
 
-      - name: Generate Android project
+      - name: Buat proyek Android
         run: flutter create --platforms=android --org id.esteh .
 
-      - name: Atur Android SDK 36
+      - name: Atur identitas dan SDK Android
+        shell: bash
         run: |
           if [ -f android/app/build.gradle.kts ]; then
+            sed -i 's/namespace = .*/namespace = "id.esteh.teras.kasir"/' android/app/build.gradle.kts
+            sed -i 's/applicationId = .*/applicationId = "id.esteh.teras.kasir"/' android/app/build.gradle.kts
             sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle.kts
-            grep -n compileSdk android/app/build.gradle.kts
+            sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle.kts
           elif [ -f android/app/build.gradle ]; then
-            sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle
+            sed -i 's/namespace .*/namespace "id.esteh.teras.kasir"/' android/app/build.gradle
+            sed -i 's/applicationId .*/applicationId "id.esteh.teras.kasir"/' android/app/build.gradle
             sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 36/' android/app/build.gradle
-            grep -n compileSdk android/app/build.gradle
+            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 24/' android/app/build.gradle
           else
             echo "File Gradle Android tidak ditemukan"
             exit 1
@@ -49,7 +53,13 @@ jobs:
       - name: Ambil dependencies
         run: flutter pub get
 
-      - name: Build APK
+      - name: Periksa kode Flutter
+        run: flutter analyze
+
+      - name: Jalankan pengujian
+        run: flutter test
+
+      - name: Build APK Release
         run: flutter build apk --release
 
       - name: Simpan APK
@@ -57,3 +67,5 @@ jobs:
         with:
           name: Es-Teh-Teras-Kasir-APK
           path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
