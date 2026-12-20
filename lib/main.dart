@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'app.dart';
-import 'core/database/app_database.dart';
-import 'core/theme/app_theme.dart';
+import 'package:esteh_teras_kasir/app.dart';
+import 'package:esteh_teras_kasir/core/database/app_database.dart';
+import 'package:esteh_teras_kasir/core/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'core/database/app_database.dart';
-import 'core/utils/formatters.dart';
+import 'package:esteh_teras_kasir/core/database/app_database.dart';
+import 'package:esteh_teras_kasir/core/utils/formatters.dart';
 
 class AppRoot extends StatefulWidget {
   const AppRoot({super.key});
