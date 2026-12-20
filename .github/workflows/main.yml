@@ -6,6 +6,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,32 +29,47 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Pasang Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instal SDK 36
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0"
+
       - name: Cek Flutter
         run: flutter --version
 
       - name: Buat proyek Android
-        run: flutter create --platforms=android --org id.esteh .
-
-      - name: Hapus widget test bawaan
-        run: rm -f test/widget_test.dart
+        run: |
+          flutter create \
+            --platforms=android \
+            --org id.esteh.teras \
+            --project-name esteh_teras_kasir .
 
       - name: Atur identitas dan SDK Android
         shell: bash
         run: |
           if [ -f android/app/build.gradle.kts ]; then
-            sed -i 's/namespace = .*/namespace = "id.esteh.teras.kasir"/' android/app/build.gradle.kts
-            sed -i 's/applicationId = .*/applicationId = "id.esteh.teras.kasir"/' android/app/build.gradle.kts
-            sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle.kts
-            sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle.kts
+            GRADLE="android/app/build.gradle.kts"
           elif [ -f android/app/build.gradle ]; then
-            sed -i 's/namespace .*/namespace "id.esteh.teras.kasir"/' android/app/build.gradle
-            sed -i 's/applicationId .*/applicationId "id.esteh.teras.kasir"/' android/app/build.gradle
-            sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 36/' android/app/build.gradle
-            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 24/' android/app/build.gradle
+            GRADLE="android/app/build.gradle"
           else
-            echo "File Gradle Android tidak ditemukan"
+            echo "File Gradle tidak ditemukan"
             exit 1
           fi
+
+          sed -i -E \
+            -e 's/^[[:space:]]*namespace[[:space:]]*=.*/    namespace = "id.esteh.teras.kasir"/' \
+            -e 's/^[[:space:]]*applicationId[[:space:]]*=.*/        applicationId = "id.esteh.teras.kasir"/' \
+            -e 's/^[[:space:]]*compileSdk([[:space:]]*=|Version[[:space:]]+).*/    compileSdk = 36/' \
+            -e 's/^[[:space:]]*minSdk([[:space:]]*=|Version[[:space:]]+).*/        minSdk = 24/' \
+            "$GRADLE"
+
+          cat "$GRADLE"
 
       - name: Ambil dependencies
         run: flutter pub get
