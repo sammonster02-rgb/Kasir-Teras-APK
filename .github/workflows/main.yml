@@ -37,7 +37,13 @@ jobs:
             echo "sdkmanager tidak ditemukan"
             exit 1
           fi
+          set +e
           yes | "$SDKMANAGER" --licenses
+          LICENSE_STATUS=${PIPESTATUS[1]}
+          set -e
+          if [ "$LICENSE_STATUS" -ne 0 ]; then
+            exit "$LICENSE_STATUS"
+          fi
           "$SDKMANAGER" \
             "platform-tools" \
             "platforms;android-36" \
