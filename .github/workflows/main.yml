@@ -29,13 +29,16 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Pasang Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Instal SDK 36
+        shell: bash
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager \
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager tidak ditemukan"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" \
             "platform-tools" \
             "platforms;android-36" \
             "build-tools;36.0.0"
