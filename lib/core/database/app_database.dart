@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
-import 'package:esteh_teras_kasir/core/utils/pin_hasher.dart';
+import '../utils/pin_hasher.dart';
 
 class AppDatabase {
   AppDatabase._();

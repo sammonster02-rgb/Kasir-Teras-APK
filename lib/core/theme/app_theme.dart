@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:esteh_teras_kasir/core/theme/app_colors.dart';
+import 'app_colors.dart';
 
 class AppTheme {
   AppTheme._();
