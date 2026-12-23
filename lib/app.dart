@@ -358,6 +358,9 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
+}
+}
+
 class HistoryPage extends StatefulWidget { const HistoryPage({super.key}); @override State<HistoryPage> createState()=>_HistoryPageState(); }
 class _HistoryPageState extends State<HistoryPage>{
  List<Map<String,Object?>> rows=[];
