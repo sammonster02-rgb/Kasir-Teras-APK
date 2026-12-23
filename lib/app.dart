@@ -16,7 +16,6 @@ class _AppRootState extends State<AppRoot> {
     });
     return HomePage(user:user!, shiftId:shiftId, onLogout:()=>setState(()=>user=null), onShift:(id)=>setState(()=>shiftId=id));
   }
-}
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key,required this.onLogin});
@@ -358,7 +357,6 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
-}
 }
 
 class HistoryPage extends StatefulWidget { const HistoryPage({super.key}); @override State<HistoryPage> createState()=>_HistoryPageState(); }
