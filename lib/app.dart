@@ -16,6 +16,7 @@ class _AppRootState extends State<AppRoot> {
     });
     return HomePage(user:user!, shiftId:shiftId, onLogout:()=>setState(()=>user=null), onShift:(id)=>setState(()=>shiftId=id));
   }
+}
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key,required this.onLogin});
@@ -372,5 +373,4 @@ class _ReportPageState extends State<ReportPage>{
  @override void initState(){super.initState();load();}
  Future<void> load()async{final r=await AppDatabase.instance.db.rawQuery("SELECT COALESCE(SUM(total),0) total,COUNT(*) count FROM transactions WHERE status='selesai' AND date(created_at/1000,'unixepoch','localtime')=date('now','localtime')");if(mounted)setState((){total=(r.first['total'] as num).toInt();count=(r.first['count'] as int);});}
  @override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Laporan hari ini',style:Theme.of(context).textTheme.headlineSmall),const SizedBox(height:16),Card(child:ListTile(title:const Text('Omzet'),subtitle:Text('$count transaksi'),trailing:Text(rupiah(total),style:Theme.of(context).textTheme.titleLarge)))]));
-}
 }
