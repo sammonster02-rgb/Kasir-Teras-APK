@@ -81,7 +81,7 @@ class EsTehTerasApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     theme: AppTheme.light(),
     darkTheme: AppTheme.dark(),
-    themeMode: ThemeMode.system,
+    themeMode: ThemeMode.light,
     locale: const Locale('id', 'ID'),
     supportedLocales: const [Locale('id', 'ID')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,

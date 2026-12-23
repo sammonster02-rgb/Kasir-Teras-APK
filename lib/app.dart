@@ -87,19 +87,277 @@ class _HomePageState extends State<HomePage> {
     await AppDatabase.instance.saveSale(userId:widget.user['id'] as int,shiftId:widget.shiftId!,cart:cart,method:method,received:received,total:total);
     if(mounted){setState(()=>cart.clear());ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Transaksi berhasil 🎉')));}
   }
-  @override Widget build(BuildContext context){
-    final cats=['Semua',...products.map((e)=>e['category'] as String).toSet()];
-    final filtered=products.where((p)=>(category=='Semua'||p['category']==category)&&(p['name'] as String).toLowerCase().contains(query.toLowerCase())).toList();
-    return Scaffold(appBar:AppBar(title:const Text('Es Teh Teras Kasir'),actions:[IconButton(tooltip:'Shift',onPressed:shiftDialog,icon:Icon(widget.shiftId==null?Icons.play_circle_outline:Icons.stop_circle_outlined)),IconButton(tooltip:'Keluar',onPressed:widget.onLogout,icon:const Icon(Icons.logout))]),body:tab==0?Column(children:[
-      Padding(padding:const EdgeInsets.all(12),child:TextField(decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Cari menu...'),onChanged:(v)=>setState(()=>query=v))),
-      SizedBox(height:44,child:ListView(scrollDirection:Axis.horizontal,children:cats.map((c)=>Padding(padding:const EdgeInsets.symmetric(horizontal:4),child:ChoiceChip(label:Text(c),selected:category==c,onSelected:(_)=>setState(()=>category=c)))).toList())),
-      Expanded(child:GridView.builder(padding:const EdgeInsets.all(12),gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,childAspectRatio:1.35,crossAxisSpacing:10,mainAxisSpacing:10),itemCount:filtered.length,itemBuilder:(ctx,i){final p=filtered[i];return Card(child:InkWell(borderRadius:BorderRadius.circular(16),onTap:()=>addProduct(p),child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.center,children:[const Icon(Icons.local_cafe,color:Color(0xFF0F5B45),size:30),const SizedBox(height:8),Text('${p['name']} • ${p['variant_name']}',maxLines:2,overflow:TextOverflow.ellipsis,style:Theme.of(ctx).textTheme.titleMedium),Text(rupiah(p['price'] as int),style:TextStyle(color:Theme.of(ctx).colorScheme.secondary,fontWeight:FontWeight.bold))]))));})),
-      if(cart.isNotEmpty)SafeArea(top:false,child:Padding(padding:const EdgeInsets.all(12),child:FilledButton(onPressed:checkout,child:Text('Bayar • ${cart.length} item • ${rupiah(total)}'))))
-    ]):tab==1?HistoryPage():ReportPage(),
-    bottomNavigationBar:NavigationBar(selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),destinations:const [NavigationDestination(icon:Icon(Icons.point_of_sale),label:'Kasir'),NavigationDestination(icon:Icon(Icons.receipt_long),label:'Riwayat'),NavigationDestination(icon:Icon(Icons.bar_chart),label:'Laporan')]));
-  }
-}
+  @override
+  Widget build(BuildContext context) {
+    final cats = [
+      'Semua',
+      ...products.map((e) => e['category'] as String).toSet()
+    ];
+    final filtered = products.where((p) =>
+      (category == 'Semua' || p['category'] == category) &&
+      (p['name'] as String).toLowerCase().contains(query.toLowerCase())
+    ).toList();
 
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(20, 20, 12, 22),
+              decoration: const BoxDecoration(
+                color: Color(0xFF0F5B45),
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(24),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const CircleAvatar(
+                    radius: 25,
+                    backgroundColor: Colors.white,
+                    child: Icon(Icons.local_cafe_rounded,
+                        color: Color(0xFF0F5B45), size: 29),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('ES TEH TERAS',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 19,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1,
+                            )),
+                        const SizedBox(height: 4),
+                        Text(
+                          widget.shiftId == null
+                              ? 'Shift belum dibuka'
+                              : 'Shift sedang berjalan',
+                          style: const TextStyle(
+                              color: Color(0xFFD6EFE4), fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: shiftDialog,
+                    icon: Icon(
+                      widget.shiftId == null
+                          ? Icons.play_circle_outline
+                          : Icons.stop_circle_outlined,
+                      color: Colors.white,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: widget.onLogout,
+                    icon: const Icon(Icons.logout_rounded,
+                        color: Colors.white),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: tab == 0
+                  ? Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
+                          child: TextField(
+                            decoration: InputDecoration(
+                              prefixIcon: const Icon(Icons.search_rounded),
+                              hintText: 'Cari menu minuman...',
+                              filled: true,
+                              fillColor: const Color(0xFFF1ECE3),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
+                            onChanged: (v) => setState(() => query = v),
+                          ),
+                        ),
+                        SizedBox(
+                          height: 48,
+                          child: ListView(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            scrollDirection: Axis.horizontal,
+                            children: cats.map((c) => Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              child: ChoiceChip(
+                                label: Text(c),
+                                selected: category == c,
+                                onSelected: (_) =>
+                                    setState(() => category = c),
+                              ),
+                            )).toList(),
+                          ),
+                        ),
+                        Expanded(
+                          child: filtered.isEmpty
+                              ? const Center(
+                                  child: Text('Menu tidak ditemukan'))
+                              : GridView.builder(
+                                  padding: const EdgeInsets.all(16),
+                                  gridDelegate:
+                                      const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    childAspectRatio: 0.95,
+                                    crossAxisSpacing: 12,
+                                    mainAxisSpacing: 12,
+                                  ),
+                                  itemCount: filtered.length,
+                                  itemBuilder: (ctx, i) {
+                                    final p = filtered[i];
+                                    return Card(
+                                      clipBehavior: Clip.antiAlias,
+                                      child: InkWell(
+                                        onTap: () => addProduct(p),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(14),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Container(
+                                                height: 58,
+                                                width: 58,
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0xFFD6EFE4),
+                                                  borderRadius:
+                                                      BorderRadius.circular(16),
+                                                ),
+                                                child: const Icon(
+                                                  Icons.local_cafe_rounded,
+                                                  color: Color(0xFF0F5B45),
+                                                  size: 34,
+                                                ),
+                                              ),
+                                              const Spacer(),
+                                              Text(
+                                                p['name'] as String,
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: Theme.of(ctx)
+                                                    .textTheme.titleMedium,
+                                              ),
+                                              const SizedBox(height: 3),
+                                              Text(
+                                                p['variant_name'] as String,
+                                                style: Theme.of(ctx)
+                                                    .textTheme.bodySmall,
+                                              ),
+                                              const SizedBox(height: 8),
+                                              Row(
+                                                children: [
+                                                  Expanded(
+                                                    child: Text(
+                                                      rupiah(p['price'] as int),
+                                                      style: const TextStyle(
+                                                        color: Color(0xFF0F5B45),
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        fontSize: 15,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  const Icon(
+                                                    Icons.add_circle,
+                                                    color: Color(0xFF0F5B45),
+                                                    size: 25,
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                        ),
+                        if (cart.isNotEmpty)
+                          SafeArea(
+                            top: false,
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                              child: Card(
+                                color: const Color(0xFFD6EFE4),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.shopping_bag_rounded,
+                                        color: Color(0xFF0F5B45),
+                                        size: 28,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              '${cart.length} item di keranjang',
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                color: Color(0xFF0F5B45),
+                                              ),
+                                            ),
+                                            Text(
+                                              rupiah(total),
+                                              style: const TextStyle(
+                                                color: Color(0xFF0F5B45),
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      FilledButton(
+                                        onPressed: checkout,
+                                        child: const Text('BAYAR'),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    )
+                  : tab == 1
+                      ? const HistoryPage()
+                      : const ReportPage(),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: tab,
+        onDestinationSelected: (v) => setState(() => tab = v),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.point_of_sale_rounded),
+            label: 'Kasir',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.receipt_long_rounded),
+            label: 'Riwayat',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.bar_chart_rounded),
+            label: 'Laporan',
+          ),
+        ],
+      ),
+    );
+  }
 class HistoryPage extends StatefulWidget { const HistoryPage({super.key}); @override State<HistoryPage> createState()=>_HistoryPageState(); }
 class _HistoryPageState extends State<HistoryPage>{
  List<Map<String,Object?>> rows=[];
